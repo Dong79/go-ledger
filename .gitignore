@@ -1,0 +1,11 @@
+# binaries
+*.exe
+/bin/
+
+# env / local
+.env
+*.log
+
+# editor
+.vscode/
+.idea/
