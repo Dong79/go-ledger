@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package ledger.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Dong79/go-ledger/gen/ledger/v1;ledgerv1";
+
+service LedgerService {
+    rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
+    rpc GetAccount(GetAccountRequest) returns (GetAccountResponse);
+    rpc CreateTransfer(CreateTransferRequest) returns (CreateTransferResponse);
+    rpc GetTransfer(GetTransferRequest) returns (GetTransferResponse);
+}
+
+enum TransferStatus {
+    TRANSFER_STATUS_UNSPECIFIED = 0;
+    TRANSFER_STATUS_PENDING = 1;
+    TRANSFER_STATUS_POSTED = 2;
+    TRANSFER_STATUS_FAILED = 3;
+    TRANSFER_STATUS_RECEIVED = 4;
+}
+
+message Account {
+    int64 id = 1;
+    string currency = 2;
+    int64 balance = 3;
+    bool allow_negative = 4;
+    google.protobuf.Timestamp created_at = 5;
+}
+
+message Transfer {
+    int64 id = 1;
+    int64 from_account_id = 2;
+    int64 to_account_id = 3;
+    int64 amount = 4;
+    string currency = 5;
+    TransferStatus status = 6;
+    google.protobuf.Timestamp created_at = 7;
+    google.protobuf.Timestamp updated_at = 8;
+}
+
+message CreateAccountRequest {
+  string currency = 1;
+  bool allow_negative = 2;
+}
+
+message CreateAccountResponse {
+  Account account = 1;
+}
+
+message GetAccountRequest {
+  int64 id = 1;
+}
+
+message GetAccountResponse {
+  Account account = 1;
+}
+
+message CreateTransferRequest {
+  // Client-generated key. Retrying with the same key and the same
+  // request returns the original result instead of moving money twice.
+  string idempotency_key = 1;
+  int64 from_account_id = 2;
+  int64 to_account_id = 3;
+  int64 amount = 4;
+  string currency = 5;
+}
+
+message CreateTransferResponse {
+  Transfer transfer = 1;
+}
+
+message GetTransferRequest {
+  int64 id = 1;
+}
+
+message GetTransferResponse {
+  Transfer transfer = 1;
+}
